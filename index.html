@@ -39,6 +39,7 @@ button,select{font:inherit;color:inherit}
 .principal{background:var(--lumiere);color:var(--encre);font-weight:700}
 .principal:focus-visible{outline-color:var(--encre)}
 .vide{padding:18px 0;color:var(--doux)}
+[hidden]{display:none!important}
 @media(min-width:900px){:root{--marge:max(24px,calc(50vw - 596px))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -57,7 +58,7 @@ header{padding:14px var(--marge) 22px}
 .nom{font-size:clamp(23px,6.6vw,38px);line-height:1.1;font-weight:750;font-stretch:108%;font-variant-caps:small-caps;background:linear-gradient(180deg,#8bf7f2 20%,#3f8ff0 88%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 h1{font-size:clamp(27px,7.2vw,46px);line-height:1.12;font-stretch:108%;max-width:22ch;text-wrap:balance;margin-top:20px}
 .commande{display:grid;gap:10px;margin-top:18px}
-#actualiser{min-height:54px;font-size:17px;width:100%;--k:14px}
+#actualiser,#ouvrir{min-height:54px;font-size:17px;width:100%;--k:14px}
 .occupe #actualiser{background:var(--relief);color:var(--texte)}
 #etape:empty,.hors main,.hors .circuit,.hors #actualiser{display:none}
 .hors #maj{max-width:46ch}
@@ -76,8 +77,9 @@ h1{font-size:clamp(27px,7.2vw,46px);line-height:1.12;font-stretch:108%;max-width
   .site{gap:20px}
   h1{margin-top:26px}
   .commande{grid-template-columns:auto 1fr;align-items:center;column-gap:22px}
-  #actualiser{width:auto;padding-inline:34px}
-  #etape{grid-column:1/-1}
+  #actualiser,#ouvrir{width:auto;padding-inline:34px}
+  #etape,.hors #maj{grid-column:1/-1}
+  .hors #installer{justify-self:start}
 }
 </style>
 <header>
@@ -86,6 +88,7 @@ h1{font-size:clamp(27px,7.2vw,46px);line-height:1.12;font-stretch:108%;max-width
   <div class="commande">
     <button class="bouton principal" id="actualiser" type="button" disabled>Actualiser</button>
     <p id="maj" class="doux">Lecture des données enregistrées</p>
+    <button class="bouton" id="installer" type="button" hidden>Installer sur cet ordinateur</button>
     <p id="etape" role="status" aria-live="polite"></p>
   </div>
 
@@ -1160,13 +1163,58 @@ let largeur = 0;
 const taille = new ResizeObserver(() => { const w = innerWidth; tracerCircuit(); if (w !== largeur) { largeur = w; rendreCadran(); } });
 taille.observe($("#circuit")); taille.observe($("#cadran"));
 
+/* ---------- Application de bureau ---------- */
+/* L'emblème sur un carré nuit aux coins coupés, comme les blocs. */
+async function dessinerIcone() {
+  const image = await createImageBitmap(await (await fetch("embleme.webp")).blob());
+  const t = Object.assign(document.createElement("canvas"), {width: 256, height: 256}), c = t.getContext("2d");
+  const carre = (m, k, couleur) => { c.beginPath(); for (const [x, y] of [[m + k, m], [256 - m, m], [256 - m, 256 - m - k], [256 - m - k, 256 - m], [m, 256 - m], [m, m + k]]) c.lineTo(x, y); c.closePath(); c.fillStyle = couleur; c.fill(); };
+  carre(2, 50, "#4a9df5"); carre(8, 47.5, "#04121f"); c.clip();
+  const w = 330, h = w * image.height / image.width, dessiner = () => c.drawImage(image, (256 - w) / 2, (256 - h) / 2, w, h);
+  dessiner(); c.globalCompositeOperation = "lighter"; c.globalAlpha = .6; dessiner(); // plus lumineux, pour rester lisible en petit
+  return t.toDataURL("image/png");
+}
+/* Dans sa fenêtre, l'application prend l'icône ; dans l'appli Claude de l'ordinateur, la page propose l'installation. */
+async function bureau() {
+  const d = await self.claude?.use?.("desktop") ?? null;
+  if (d?.app) return d.app.dock.setIcon(await dessinerIcone());
+  if (await d?.install?.state() !== "available") return;
+  const b = $("#installer");
+  b.hidden = false;
+  b.onclick = async () => {
+    const r = await d.install.request().catch(() => "failed");
+    if (r === "installed") { b.hidden = true; etape("Installation lancée : AND-MailCenter rejoint tes autres programmes."); }
+    else if (r !== "cancelled") etape("Installation impossible depuis ce bouton. Passe par le menu à côté du titre, « Installer en tant qu'application ».", null, true);
+  };
+}
+bureau().catch(e => console.warn(e));
+
+/* ---------- Copie GitHub ---------- */
+/* Hors de Claude, la page n'a pas accès à la boîte : elle ouvre celle de Claude, et s'installe depuis le navigateur. Une fois installée, elle y va directement. */
+const PAGE_CLAUDE = "https://claude.ai/artifact/D8bypdmqFX9KbYWaaQgw2h";
+function lanceur() {
+  if (matchMedia("(display-mode: standalone)").matches) {
+    $("#accroche").textContent = "Ouverture de ta boîte"; $("#maj").textContent = "";
+    location.replace(PAGE_CLAUDE);
+    return;
+  }
+  $("#accroche").textContent = "Ta boîte s'ouvre dans Claude";
+  $("#maj").textContent = "Cette copie GitHub n'a pas accès à ta boîte. Le bouton ouvre ta page Claude, reliée à Gmail et à ton agenda.";
+  $("#maj").after(Object.assign(document.createElement("a"), {id: "ouvrir", className: "bouton principal", href: PAGE_CLAUDE, textContent: "Ouvrir dans Claude"}));
+  const b = $("#installer");
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); b.hidden = false; b.onclick = () => { b.hidden = true; e.prompt(); }; });
+  addEventListener("appinstalled", () => { b.hidden = true; etape("AND-MailCenter est installé. Tu le retrouves dans le menu Démarrer."); });
+  document.head.append(Object.assign(document.createElement("link"), {rel: "manifest", href: "manifest.webmanifest"}));
+}
+
 /* ---------- Démarrage ---------- */
 async function demarrer() {
   db = await self.claude?.use?.("db") ?? null;
   if (!db) {
     document.body.classList.add("hors");
-    $("#accroche").textContent = "Ouvre cette page dans Claude";
-    $("#maj").textContent = "La lecture de Gmail, l'agenda et l'analyse passent par les connecteurs de ton compte Claude. Ailleurs, la page reste vide.";
+    if (!self.claude) return lanceur();
+    $("#accroche").textContent = "Tes données ne répondent pas";
+    $("#maj").textContent = "Vérifie que tu es connecté à ton compte Claude, puis recharge la page.";
     return;
   }
   const delai = setTimeout(() => { if (!pret.etat) $("#maj").textContent = "Les données tardent à arriver. Vérifie ta connexion."; }, 10000);

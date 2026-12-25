@@ -1,0 +1,15 @@
+{
+  "name": "AND-MailCenter",
+  "short_name": "AND-MailCenter",
+  "description": "Centre de courrier pour Gmail et Google Agenda.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#030c15",
+  "theme_color": "#030c15",
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
