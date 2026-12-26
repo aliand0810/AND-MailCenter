@@ -3,25 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>AND-MailCenter</title>
-<meta name="claude:search" content="Centre de courrier privé AND-MailCenter. La page lit une boîte Gmail, met les publicités à la corbeille, trie le reste par urgence, lit les pièces jointes, rédige un résumé et des brouillons de réponse, place les dates dans Google Agenda et tient une liste de tâches. Un bouton relance le tout et l'historique garde chaque opération ; un rapport paraît chaque semaine. Thème nuit bleue avec circuits lumineux ; aussi appelé tri d'e-mails, assistant de messagerie ou inbox triage.">
+<meta name="claude:search" content="Centre de courrier privé AND-MailCenter. La page lit une boîte Gmail, met les publicités à la corbeille, trie le reste par urgence, lit les pièces jointes, rédige un résumé et des brouillons de réponse, place les dates dans Google Agenda et tient une liste de tâches. Un bouton relance le tout et l'historique garde chaque opération ; un rapport paraît chaque semaine. Thème nuit avec alvéoles de toutes les couleurs ; aussi appelé tri d'e-mails, assistant de messagerie ou inbox triage.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#030c15">
+<meta name="theme-color" content="#071229">
 <link rel="icon" type="image/webp" href="embleme.webp">
 <link rel="preload" as="image" href="embleme.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wdth,wght@75..125,100..900&amp;display=swap">
 <style>
-/* Tout vient du logo : nuit bleue, circuits du cyan au bleu, angles coupés à 45°. */
-:root{color-scheme:dark;--nuit:#030c15;--bloc:#0a1b2b;--relief:#132c42;--trace:#215070;--fil:#13304a;--texte:#eaf6fb;--doux:#a6c3d3;--cyan:#63f1ee;--bleu:#3f8ff0;--encre:#03131f;--critique:#ff6472;--haute:#ffb83d;--normale:#5ab6ff;--faible:#a6c3d3;--fait:#7ce8ad;--c:18px;--marge:16px;--lumiere:linear-gradient(100deg,#63f1ee,#4a9df5)}
+/* La nuit et les angles coupés viennent du logo ; ses alvéoles s'allument en huit couleurs, une par étape du circuit et par bloc. */
+:root{color-scheme:dark;--nuit:#071229;--bloc:#0c1935;--relief:#182a50;--trace:#2c4777;--fil:#1b2f57;--texte:#f3f7ff;--doux:#b0c1df;--encre:#081127;
+--lagon:#63f1ee;--azur:#62aeff;--violette:#b497ff;--fuchsia:#ff86d0;--corail:#ff8f7a;--citron:#ffe466;--anis:#b9f26d;--menthe:#6cf0ac;
+--cyan:var(--lagon);--bleu:var(--azur);--teinte:var(--lagon);--critique:#ff6472;--haute:#ffb83d;--normale:#5ab6ff;--faible:#b0c1df;--fait:var(--menthe);--c:18px;--marge:16px;--action:linear-gradient(100deg,#ffd666,#ff9f68 50%,#ff83b8);--hexa:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--nuit);color:var(--texte);font:400 16px/1.5 "Encode Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+body{margin:0;min-height:100svh;background:linear-gradient(180deg,var(--nuit),#0b1140 30%,#190f3d 58%,#0a1a3a 82%,#07202e) var(--nuit);color:var(--texte);font:400 16px/1.5 "Encode Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
 ol,ul{list-style:none}
 h1,h2,h3{font-weight:650}
-h2{font-size:23px;line-height:1.2;font-stretch:110%}
+h2{font-size:23px;line-height:1.2;font-stretch:110%;display:flex;align-items:center;gap:12px}
 h3{font-size:16px;line-height:1.35}
 b{font-weight:650}
 a{color:inherit;text-underline-offset:3px}
@@ -36,9 +38,11 @@ button,select{font:inherit;color:inherit}
 .bouton:focus-visible{outline-offset:-5px}
 .bouton:disabled{opacity:.55;cursor:default}
 .bouton:active:not(:disabled){filter:brightness(1.25)}
-.principal{background:var(--lumiere);color:var(--encre);font-weight:700}
+.principal{background:var(--action);color:var(--encre);font-weight:700}
 .principal:focus-visible{outline-color:var(--encre)}
 .vide{padding:18px 0;color:var(--doux)}
+.alveole{flex:none;display:grid;place-items:center;width:36px;height:41px;background:var(--teinte);color:var(--encre);clip-path:var(--hexa)}
+.alveole svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
 [hidden]{display:none!important}
 @media(min-width:900px){:root{--marge:max(24px,calc(50vw - 596px))}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -49,41 +53,54 @@ button,select{font:inherit;color:inherit}
 
 <style>
 /* Ouverture : le logo s'allume au centre, file à sa place, puis le courant ouvre les blocs. */
-body::before{content:"";position:absolute;inset:0 0 auto;height:640px;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='59' height='102'%3E%3Cpath d='M29.5 0v17L59 34v34L29.5 85 0 68V34l29.5-17M29.5 85v17' fill='none' stroke='%23215070'/%3E%3C/svg%3E") center top;opacity:.55;-webkit-mask:radial-gradient(110% 85% at 88% 0,#000,transparent 72%);mask:radial-gradient(110% 85% at 88% 0,#000,transparent 72%)}
+#alveoles{position:absolute;inset:0 0 auto;height:640px;z-index:-1;pointer-events:none;overflow:hidden}
+#alveoles canvas{position:absolute;inset:0;width:100%;height:100%}
+#alveoles .repos{position:absolute;inset:0;opacity:0;transition:opacity .9s}
+#alveoles.eveille .repos{opacity:1}
+#alveoles .repos canvas{animation:souffle 7s ease-in-out infinite alternate}
+#alveoles .repos canvas:nth-child(2){animation-duration:9.5s;animation-delay:-3s}
+#alveoles .repos canvas:nth-child(3){animation-duration:12s;animation-delay:-8s}
+.loin #alveoles canvas{animation-play-state:paused}
+@keyframes souffle{from{opacity:.62}to{opacity:1}}
 header{padding:14px var(--marge) 22px}
 .site{display:flex;align-items:center;gap:12px}
 .embleme{position:relative;flex:none;width:clamp(104px,13vw,170px);aspect-ratio:634/372;z-index:5}
 .embleme img{display:block;width:100%;height:100%}
 .embleme::after{content:"";position:absolute;inset:0;opacity:0;background:linear-gradient(105deg,transparent 42%,#fff 50%,transparent 58%) 100% 0/320% 100% no-repeat;-webkit-mask:url(embleme.webp) center/100% 100%;mask:url(embleme.webp) center/100% 100%}
-.nom{font-size:clamp(23px,6.6vw,38px);line-height:1.1;font-weight:750;font-stretch:108%;font-variant-caps:small-caps;background:linear-gradient(180deg,#8bf7f2 20%,#3f8ff0 88%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.nom{font-size:clamp(20px,6.6vw,38px);line-height:1.1;font-weight:750;font-stretch:108%;font-variant-caps:small-caps;background:linear-gradient(180deg,#8bf7f2 20%,#3f8ff0 88%);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.salut{font-size:clamp(18px,4.6vw,23px);line-height:1.2;font-weight:650;font-stretch:108%;color:var(--citron);margin-top:20px}
+.salut:empty{display:none}
 h1{font-size:clamp(27px,7.2vw,46px);line-height:1.12;font-stretch:108%;max-width:22ch;text-wrap:balance;margin-top:20px}
+.salut:not(:empty)+h1{margin-top:4px}
 .commande{display:grid;gap:10px;margin-top:18px}
 #actualiser,#ouvrir{min-height:54px;font-size:17px;width:100%;--k:14px}
 .occupe #actualiser{background:var(--relief);color:var(--texte)}
-#etape:empty,.hors main,.hors .circuit,.hors #actualiser{display:none}
+#etape:empty,.hors .salut,.hors main,.hors .circuit,.hors #actualiser{display:none}
 .hors #maj{max-width:46ch}
 .occupe .embleme img{animation:respire .9s ease-in-out infinite alternate}
 @keyframes arrive{0%{transform:translate(calc(50vw - var(--marge) - 50%),calc(40svh - 14px - 50%)) scale(2.1);opacity:0;filter:brightness(2.6) blur(7px)}32%,54%{transform:translate(calc(50vw - var(--marge) - 50%),calc(40svh - 14px - 50%)) scale(2.7);opacity:1;filter:brightness(1) blur(0)}100%{transform:none}}
 @keyframes eclat{0%{opacity:.95;background-position:100% 0}100%{opacity:.95;background-position:0 0}}
 @keyframes deroule{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -5% -10% 0)}}
 @keyframes paraitre{from{opacity:0}}
-@keyframes respire{to{filter:brightness(1.35) drop-shadow(0 0 9px rgb(99 241 238/.75))}}
+@keyframes respire{to{filter:brightness(1.35) drop-shadow(0 0 9px rgb(255 228 102/.7))}}
 .intro .embleme{animation:arrive 1.45s cubic-bezier(.65,0,.12,1) both}
 .intro .embleme::after{animation:eclat .7s .34s ease-in-out}
 .intro .nom{animation:deroule .5s 1.15s cubic-bezier(.2,.7,.2,1) both}
-.intro h1,.intro .commande{animation:paraitre .5s 1.25s both}
+.intro .salut,.intro h1,.intro .commande{animation:paraitre .5s 1.25s both}
 @media(min-width:900px){
   header{padding-block:22px 30px}
   .site{gap:20px}
-  h1{margin-top:26px}
+  .salut,h1{margin-top:26px}
   .commande{grid-template-columns:auto 1fr;align-items:center;column-gap:22px}
   #actualiser,#ouvrir{width:auto;padding-inline:34px}
   #etape,.hors #maj{grid-column:1/-1}
   .hors #installer{justify-self:start}
 }
 </style>
+<div id="alveoles" aria-hidden="true"></div>
 <header>
   <div class="site"><span class="embleme"><img src="embleme.webp" alt="" width="634" height="372"></span><p class="nom">AND-MailCenter</p></div>
+  <p class="salut" id="salut"></p>
   <h1 id="accroche">Chargement de ta boîte</h1>
   <div class="commande">
     <button class="bouton principal" id="actualiser" type="button" disabled>Actualiser</button>
@@ -93,62 +110,69 @@ h1{font-size:clamp(27px,7.2vw,46px);line-height:1.12;font-stretch:108%;max-width
   </div>
 
   <style>
-  .circuit{position:relative;margin-top:28px}
-  .circuit svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-width:2;stroke-linecap:round}
-  .circuit ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:30px}
-  .circuit a{display:grid;justify-items:center;text-decoration:none;min-height:82px;align-content:start}
-  .circuit i{width:22px;height:22px;border-radius:50%;border:3px solid var(--bleu);background:var(--nuit);margin-bottom:7px;position:relative;z-index:1;transition:background .3s,border-color .3s,box-shadow .3s}
+  .circuit{position:relative;margin-top:30px}
+  .circuit .fils{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round}
+  .circuit ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));row-gap:36px}
+  .circuit a{position:relative;display:grid;justify-items:center;text-decoration:none;min-height:98px;align-content:start}
+  .circuit a::before{content:"";position:absolute;top:-24px;left:50%;width:94px;height:94px;margin-left:-47px;background:radial-gradient(closest-side,var(--teinte),transparent);opacity:0}
+  .circuit .alveole{position:relative;width:40px;height:46px;margin-bottom:7px;transition:transform .3s cubic-bezier(.2,1.8,.4,1),background .3s,color .3s}
+  .circuit .alveole svg{width:22px;height:22px}
+  .circuit a:is(:hover,:focus-visible) .alveole{transform:scale(1.16)}
   .circuit b{font-size:23px;line-height:1.15;font-stretch:108%;min-height:27px;font-variant-numeric:tabular-nums}
-  .circuit span{font-size:14px;color:var(--doux)}
-  .circuit li:nth-child(even) i{border-color:var(--cyan)}
-  .circuit .base{stroke:var(--fil)}
-  .circuit .pouls{stroke:var(--cyan);stroke-width:3;stroke-dasharray:3 97;animation:courant 7s linear infinite}
-  .occupe .circuit .pouls{animation-duration:2s}
-  .occupe .circuit li i{border-color:var(--trace)}
-  .occupe .circuit li.fait i{background:var(--cyan);border-color:var(--cyan)}
-  .occupe .circuit li.cours i{border-color:var(--cyan);box-shadow:0 0 0 6px rgb(99 241 238/.22),0 0 20px var(--cyan)}
-  @keyframes courant{from{stroke-dashoffset:103}to{stroke-dashoffset:3}}
+  .circuit a>span:last-child{font-size:14px;color:var(--doux)}
+  .circuit .base{stroke-width:3}
+  .circuit .pouls{position:absolute;left:0;top:0;width:22px;height:4px;margin:-2px 0 0 -11px;border-radius:2px;background:#fff;pointer-events:none}
+  .occupe .circuit a::before{opacity:0!important}
+  .occupe .circuit .alveole{background:var(--relief);color:var(--teinte)}
+  .occupe .circuit li:is(.fait,.cours) .alveole{background:var(--teinte);color:var(--encre)}
+  .occupe .circuit li.cours .alveole{animation:bat .55s ease-in-out infinite alternate}
+  .occupe .circuit li.cours a::before{opacity:.65!important}
   @keyframes trace{from{stroke-dashoffset:100}}
-  @keyframes pose{from{transform:scale(0)}}
-  .intro .circuit .base{stroke-dasharray:100;animation:trace .8s 1.2s ease-out both}
+  @keyframes pose{from{transform:scale(0) rotate(-60deg)}}
+  @keyframes bat{to{transform:scale(1.18)}}
+  .intro .circuit .base{stroke-dasharray:100;animation:trace .16s calc(1.25s + var(--i)*.09s) linear both}
   .intro .circuit .pouls{opacity:0}
-  .intro .circuit li{animation:paraitre .35s calc(1.25s + var(--i)*.07s) both}
-  .intro .circuit i{animation:pose .4s calc(1.25s + var(--i)*.07s) cubic-bezier(.2,1.6,.4,1) both}
+  .intro .circuit li{animation:paraitre .35s calc(1.25s + var(--i)*.09s) both}
+  .intro .circuit .alveole{animation:pose .5s calc(1.25s + var(--i)*.09s) cubic-bezier(.2,1.7,.4,1) both}
   @media (prefers-reduced-motion:reduce){.circuit .pouls{display:none}}
-  @media(min-width:900px){.circuit{margin-top:36px}.circuit ol{grid-template-columns:repeat(8,minmax(0,1fr))}.circuit b{font-size:27px;min-height:32px}}
+  @media(min-width:900px){.circuit{margin-top:38px}.circuit ol{grid-template-columns:repeat(8,minmax(0,1fr))}.circuit b{font-size:27px;min-height:32px}}
   </style>
   <nav class="circuit" id="circuit" aria-label="Aller à un bloc">
-    <svg aria-hidden="true"><path class="base" pathLength="100"/><path class="pouls" pathLength="100"/></svg>
+    <svg class="fils" aria-hidden="true"></svg><i class="pouls"></i>
     <ol>
-      <li style="--i:0"><a href="#historique"><i></i><b data-n="lus"></b><span>Lus</span></a></li>
-      <li style="--i:1"><a href="#corbeille"><i></i><b data-n="pubs"></b><span>Publicités</span></a></li>
-      <li style="--i:2"><a href="#tri"><i></i><b data-n="tri"></b><span>Tri</span></a></li>
-      <li style="--i:3"><a href="#donnees"><i></i><b data-n="donnees"></b><span>Données</span></a></li>
-      <li style="--i:4"><a href="#agenda"><i></i><b data-n="agenda"></b><span>Agenda</span></a></li>
-      <li style="--i:5"><a href="#taches"><i></i><b data-n="taches"></b><span>Tâches</span></a></li>
-      <li style="--i:6"><a href="#brouillons"><i></i><b data-n="brouillons"></b><span>Brouillons</span></a></li>
-      <li style="--i:7"><a href="#rapport"><i></i><b data-n="rapport"></b><span>Rapport</span></a></li>
+      <li style="--i:0;--teinte:var(--lagon)"><a href="#historique"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5V12l3.2 2M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4Z"/></svg></span><b data-n="lus"></b><span>Lus</span></a></li>
+      <li style="--i:1;--teinte:var(--azur)"><a href="#corbeille"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.8 7l.9 12.5h8.6L17.2 7M10.3 10.8v5M13.7 10.8v5"/></svg></span><b data-n="pubs"></b><span>Publicités</span></a></li>
+      <li style="--i:2;--teinte:var(--violette)"><a href="#tri"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2.2v-4.6Z"/></svg></span><b data-n="tri"></b><span>Tri</span></a></li>
+      <li style="--i:3;--teinte:var(--fuchsia)"><a href="#donnees"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15v14h-15zM4.5 10h15M10 10v9"/></svg></span><b data-n="donnees"></b><span>Données</span></a></li>
+      <li style="--i:4;--teinte:var(--corail)"><a href="#agenda"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 6.2h14.4v13.3H4.8zM4.8 10.8h14.4M8.6 3.8v4.4M15.4 3.8v4.4"/></svg></span><b data-n="agenda"></b><span>Agenda</span></a></li>
+      <li style="--i:5;--teinte:var(--citron)"><a href="#taches"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.8 4.6 4.6L19 7.4"/></svg></span><b data-n="taches"></b><span>Tâches</span></a></li>
+      <li style="--i:6;--teinte:var(--anis)"><a href="#brouillons"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4.2L16.2 4.6l3.2 3.2L9.2 18z"/></svg></span><b data-n="brouillons"></b><span>Brouillons</span></a></li>
+      <li style="--i:7;--teinte:var(--menthe)"><a href="#rapport"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15M7.5 16v-3.5M12 16V5.5M16.5 16V9.5"/></svg></span><b data-n="rapport"></b><span>Rapport</span></a></li>
     </ol>
   </nav>
 </header>
 
 <style>
 main{display:grid;gap:14px;padding:0 10px 40px}
-main>section{position:relative;isolation:isolate;padding:24px 16px 22px;background:var(--trace);--ouvert:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));clip-path:var(--ouvert)}
-main>section::before{content:"";position:absolute;inset:1px;z-index:-1;background:var(--bloc);--c2:calc(var(--c) - .6px);clip-path:polygon(var(--c2) 0,100% 0,100% calc(100% - var(--c2)),calc(100% - var(--c2)) 100%,0 100%,0 var(--c2))}
-main>section>h2{margin-bottom:4px}
+main>section{position:relative;isolation:isolate;padding:24px 16px 22px;background:linear-gradient(115deg,var(--teinte),color-mix(in srgb,var(--teinte) 38%,var(--trace)) 26%,var(--trace) 72%);--ouvert:polygon(var(--c) 0,100% 0,100% calc(100% - var(--c)),calc(100% - var(--c)) 100%,0 100%,0 var(--c));clip-path:var(--ouvert)}
+main>section::before{content:"";position:absolute;inset:1.5px;z-index:-1;background:var(--bloc);background:var(--bloc) radial-gradient(680px 340px at 0 0,var(--halo),var(--bloc)) no-repeat;--c2:calc(var(--c) - .6px);clip-path:polygon(var(--c2) 0,100% 0,100% calc(100% - var(--c2)),calc(100% - var(--c2)) 100%,0 100%,0 var(--c2))}
+main>section>h2{margin-bottom:8px}
+#historique{--teinte:var(--lagon)}#corbeille{--teinte:var(--azur)}#tri{--teinte:var(--violette)}#donnees{--teinte:var(--fuchsia)}#agenda{--teinte:var(--corail)}#taches{--teinte:var(--citron)}#brouillons{--teinte:var(--anis)}#rapport{--teinte:var(--menthe)}
+main>section{--halo:oklch(from var(--teinte) 36% .1 h)}
+#taches{--halo:#4f3a14}
+main>#resume{--teinte:#ffc46b;--halo:#5a2356;background:linear-gradient(90deg,var(--lagon),var(--azur),var(--violette),var(--fuchsia),var(--corail),var(--citron),var(--anis),var(--menthe))}
 @media (prefers-reduced-motion:no-preference){
   .js main>section:not(.vu){opacity:0}
   main>section.vu:not(.pose){animation:ouvre .85s var(--retard,0s) cubic-bezier(.35,.05,.1,1) both}
   main>section.vu:not(.pose)>*{animation:paraitre .5s calc(var(--retard,0s) + .3s) both}
 }
-@keyframes ouvre{0%{opacity:0;background:var(--cyan);clip-path:polygon(var(--c) 0,100% 0,100% 3px,100% 3px,0 3px,0 3px)}6%{opacity:1}100%{background:var(--trace);clip-path:var(--ouvert)}}
+@keyframes ouvre{0%{opacity:0;clip-path:polygon(var(--c) 0,100% 0,100% 3px,100% 3px,0 3px,0 3px)}6%{opacity:1}100%{clip-path:var(--ouvert)}}
 details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:12px;list-style:none}
 details>summary::-webkit-details-marker{display:none}
 details>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--doux);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);margin-left:auto;margin-right:4px;transition:transform .2s}
 details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 @media(min-width:900px){
-  main{--b:max(24px,calc(50vw - 596px));padding:0 var(--b) 60px;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"resume resume" "tri taches" "tri agenda" "brouillons brouillons" "donnees donnees" "corbeille rapport" "historique rapport";grid-template-rows:auto auto 1fr auto auto auto 1fr;align-items:start}
+  main{--b:max(24px,calc(50vw - 596px));padding:0 var(--b) 60px;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"resume resume" "tri taches" "tri agenda" "brouillons brouillons" "donnees donnees" "corbeille rapport" "historique rapport";grid-template-rows:auto auto 1fr auto auto auto .01fr;align-items:start}
   main>section{padding:28px 26px 26px;--c:24px}
   #resume{grid-area:resume}#tri{grid-area:tri}#donnees{grid-area:donnees}#taches{grid-area:taches}#agenda{grid-area:agenda}#brouillons{grid-area:brouillons}#corbeille{grid-area:corbeille}#rapport{grid-area:rapport}#historique{grid-area:historique}
 }
@@ -159,11 +183,12 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 #synthese .tete{font-size:18px;line-height:1.5;margin-top:8px;max-width:72ch;text-wrap:pretty}
 .themes{display:grid;margin-top:14px}
 .themes>div{display:grid;align-content:start;gap:2px;padding:11px 0;border-top:1px solid var(--fil)}
-.themes dt{font-weight:650;color:var(--cyan)}
+.themes dt{display:flex;align-items:center;gap:9px;font-weight:650;color:var(--d)}
+.themes dt::before{content:"";width:13px;height:15px;background:var(--d);clip-path:var(--hexa)}
 @media(min-width:900px){.themes{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:32px;margin-top:20px}.themes>div{gap:4px;padding:14px 0}}
 </style>
 <section id="resume" aria-labelledby="t-resume">
-  <h2 id="t-resume">Résumé</h2>
+  <h2 id="t-resume"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h8"/></svg></span>Résumé</h2>
   <div id="synthese"><p class="vide">Le résumé s'affiche ici.</p></div>
 </section>
 
@@ -172,13 +197,16 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 #cadran .anneau{fill:none;stroke:var(--trace)}
 #cadran .zone{fill:var(--critique);opacity:.13}
 #cadran .rayon{stroke:var(--fil)}
-#cadran .lien{stroke:var(--bleu);opacity:.34}
+#cadran .lien{opacity:.5}
+#cadran .secteur{opacity:.1}
+#cadran .bord{fill:none;stroke-width:5}
+#cadran .domaine{font-size:13.5px;font-weight:650}
 #cadran .cote{fill:var(--doux);font-size:13px}
 #cadran a{cursor:pointer}
 #cadran a:focus-visible{outline:none}
 #cadran a:focus-visible .halo{stroke:var(--texte);stroke-width:2}
 #cadran .halo{fill:var(--bloc);stroke:none}
-#cadran .balayage{display:none;stroke:var(--cyan);stroke-width:2}
+#cadran .balayage{display:none;stroke:var(--citron);stroke-width:2}
 .occupe #cadran .balayage{display:block;animation:balaye 2.4s ease-in-out infinite alternate}
 #cadran.anime a{animation:emerge .7s var(--d) cubic-bezier(.2,.9,.25,1) both}
 #cadran.anime .lien{animation:paraitre .4s .9s both}
@@ -202,7 +230,7 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 @media(min-width:900px){#cadran{width:calc(100% + 52px);margin-inline:-26px}}
 </style>
 <section id="tri" aria-labelledby="t-tri">
-  <h2 id="t-tri">Tri par urgence</h2>
+  <h2 id="t-tri"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16l-6.2 7.2V19l-3.6-2.2v-4.6Z"/></svg></span>Tri par urgence</h2>
   <p class="doux petit">Plus un message est près du centre, plus l'échéance est proche (en jours).</p>
   <svg id="cadran" role="group" aria-label="Cadran des échéances"></svg>
   <div id="liste"><p class="vide">Les messages s'affichent ici.</p></div>
@@ -210,16 +238,20 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 
 <style>
 .avance{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px}
-.avance progress{appearance:none;-webkit-appearance:none;width:100%;height:10px;border:0;overflow:hidden;background:var(--fil)}
+.avance progress{appearance:none;-webkit-appearance:none;width:100%;height:12px;border:0;overflow:hidden;background:var(--fil)}
 .avance progress::-webkit-progress-bar{background:var(--fil)}
-.avance progress::-webkit-progress-value{background:var(--fait);transition:inline-size .4s}
-.avance progress::-moz-progress-bar{background:var(--fait)}
+.avance progress::-webkit-progress-value{background:linear-gradient(90deg,var(--citron),var(--anis),var(--menthe));transition:inline-size .4s}
+.avance progress::-moz-progress-bar{background:linear-gradient(90deg,var(--citron),var(--anis),var(--menthe))}
+.bravo{grid-column:1/-1;font-weight:650;color:var(--menthe);transform-origin:left;animation:saute .45s cubic-bezier(.2,1.8,.4,1)}
+@keyframes saute{from{transform:scale(.7);opacity:0}}
+.fete{position:fixed;z-index:9;pointer-events:none}
+.fete i{position:absolute;clip-path:var(--hexa)}
 .lot{margin-top:22px}
 .lot h3,.sous{display:flex;gap:8px;align-items:baseline;padding-bottom:6px;border-bottom:1px solid var(--trace)}
 .tache{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;padding:4px 0;border-bottom:1px solid var(--fil)}
 .tache:last-child{border-bottom:0}
 .tache label{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;padding:10px 0;cursor:pointer;min-height:44px}
-.tache input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid var(--doux);border-radius:4px;display:grid;place-items:center;cursor:pointer;transition:background .2s}
+.tache input{appearance:none;-webkit-appearance:none;width:24px;height:24px;margin:0;border:2px solid color-mix(in srgb,var(--teinte) 70%,var(--doux));border-radius:4px;display:grid;place-items:center;cursor:pointer;transition:background .2s}
 .tache input::before{content:"";width:12px;height:6px;border:solid var(--encre);border-width:0 0 3px 3px;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
 .tache input:checked{background:var(--fait);border-color:var(--fait)}
 .tache input:checked::before{opacity:1}
@@ -228,7 +260,7 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .tache>a{margin-top:10px;display:block;padding:0 0 8px 8px}
 </style>
 <section id="taches" aria-labelledby="t-taches">
-  <h2 id="t-taches">Tâches</h2>
+  <h2 id="t-taches"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.8 4.6 4.6L19 7.4"/></svg></span>Tâches</h2>
   <div id="tableau"><p class="vide">Les tâches s'affichent ici.</p></div>
 </section>
 
@@ -236,17 +268,19 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 .dates{margin-top:10px}
 .jour{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--fil)}
 .jour.suite{border-top:0;padding-top:0}
-.jour time{align-self:start;display:grid;justify-items:center;line-height:1.1;padding:7px 0 6px;background:var(--relief);clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+.jour time{align-self:start;display:grid;justify-items:center;line-height:1.1;padding:7px 0 6px;background:color-mix(in srgb,var(--teinte) 24%,var(--bloc));clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
 .jour.suite time{visibility:hidden}
 .jour time b{font-size:21px;font-variant-numeric:tabular-nums}
-.jour time span{font-size:13px;color:var(--doux)}
+.jour time span{font-size:13px;color:color-mix(in srgb,var(--teinte) 45%,var(--texte))}
+.jour.proche time{background:var(--teinte);color:var(--encre)}
+.jour.proche time span{color:inherit}
 .jour .alerte{color:var(--haute)}
 .jour .bouton{padding-inline:12px}
 .ok{display:grid;place-items:center;width:44px;height:44px;color:var(--fait)}
 .ok svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <section id="agenda" aria-labelledby="t-agenda">
-  <h2 id="t-agenda">Agenda</h2>
+  <h2 id="t-agenda"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 6.2h14.4v13.3H4.8zM4.8 10.8h14.4M8.6 3.8v4.4M15.4 3.8v4.4"/></svg></span>Agenda</h2>
   <p class="doux petit" id="note-agenda">Dates trouvées dans les messages et les pièces jointes.</p>
   <div id="dates"><p class="vide">Les dates s'affichent ici.</p></div>
 </section>
@@ -263,7 +297,7 @@ details[open]>summary::after{transform:rotate(225deg) translate(-2px,-2px)}
 @media(min-width:900px){.lettres{grid-template-columns:repeat(auto-fit,minmax(430px,1fr))}}
 </style>
 <section id="brouillons" aria-labelledby="t-brouillons">
-  <h2 id="t-brouillons">Brouillons de réponse</h2>
+  <h2 id="t-brouillons"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4.2L16.2 4.6l3.2 3.2L9.2 18z"/></svg></span>Brouillons de réponse</h2>
   <p class="doux petit">Rien ne part sans toi : un brouillon enregistré reste dans Gmail jusqu'à ton envoi.</p>
   <div class="lettres" id="courrier"><p class="vide">Les brouillons s'affichent ici.</p></div>
 </section>
@@ -294,7 +328,7 @@ td .qui b{display:block;overflow-wrap:normal}
 .cadre-donnees{container:donnees/inline-size}
 </style>
 <section id="donnees" aria-labelledby="t-donnees">
-  <h2 id="t-donnees">Données extraites</h2>
+  <h2 id="t-donnees"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 5h15v14h-15zM4.5 10h15M10 10v9"/></svg></span>Données extraites</h2>
   <p class="doux petit">Relevées dans les messages et leurs pièces jointes.</p>
   <div class="cadre-donnees" id="extraction"><p class="vide">Les données s'affichent ici.</p></div>
 </section>
@@ -308,7 +342,7 @@ td .qui b{display:block;overflow-wrap:normal}
 .attente{display:grid;gap:10px;margin-top:14px;padding:14px;background:var(--relief)}
 </style>
 <section id="corbeille" aria-labelledby="t-corbeille">
-  <h2 id="t-corbeille">Publicités supprimées</h2>
+  <h2 id="t-corbeille"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.8 7l.9 12.5h8.6L17.2 7M10.3 10.8v5M13.7 10.8v5"/></svg></span>Publicités supprimées</h2>
   <div id="retirees"><p class="vide">Les publicités mises à la corbeille s'affichent ici.</p></div>
 </section>
 
@@ -318,11 +352,11 @@ td .qui b{display:block;overflow-wrap:normal}
 .releve{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 4px}
 .releve div{display:grid;align-content:start}
 .releve dt{color:var(--doux);font-size:14.5px;line-height:1.3;order:2}
-.releve dd{font-size:32px;line-height:1.15;font-weight:650;font-stretch:108%}
+.releve dd{color:var(--teinte);font-size:32px;line-height:1.15;font-weight:650;font-stretch:108%}
 .jours{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));height:150px;margin-top:20px;align-items:end}
 .jours li{display:grid;grid-template-rows:1fr auto;height:100%;justify-items:center;text-align:center;font-size:14px}
 .jours .colonne{display:grid;align-content:end;justify-items:center;height:100%;width:100%}
-.jours i{display:block;width:min(24px,60%);background:linear-gradient(0deg,var(--bleu),var(--cyan));margin-top:3px}
+.jours i{display:block;width:min(24px,60%);background:linear-gradient(0deg,color-mix(in srgb,var(--teinte) 45%,var(--azur)),var(--teinte));margin-top:3px}
 .jours .jour-nom{border-top:1px solid var(--trace);width:100%;padding-top:4px;color:var(--doux)}
 #bilan h3{margin:22px 0 6px}
 #bilan .faits li{padding:8px 0;border-bottom:1px solid var(--fil)}
@@ -330,7 +364,7 @@ td .qui b{display:block;overflow-wrap:normal}
 .echeances li{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;padding:7px 0}
 </style>
 <section id="rapport" aria-labelledby="t-rapport">
-  <h2 id="t-rapport">Rapport hebdomadaire</h2>
+  <h2 id="t-rapport"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 19.5h15M7.5 16v-3.5M12 16V5.5M16.5 16V9.5"/></svg></span>Rapport hebdomadaire</h2>
   <div id="bilan"><p class="vide">Le premier rapport s'affiche ici.</p></div>
 </section>
 
@@ -338,16 +372,17 @@ td .qui b{display:block;overflow-wrap:normal}
 #lignes{margin-top:12px}
 #lignes li{display:grid;grid-template-columns:106px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--fil);font-size:15px;line-height:1.45}
 #lignes time{color:var(--doux);font-variant-numeric:tabular-nums}
+#lignes .qui{font-weight:650;color:var(--q)}
 #lignes .erreur{color:#ffb9c0}
 </style>
 <section id="historique" aria-labelledby="t-historique">
-  <h2 id="t-historique">Historique des opérations</h2>
+  <h2 id="t-historique"><span class="alveole"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.5V12l3.2 2M12 3.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4Z"/></svg></span>Historique des opérations</h2>
   <div id="lignes"><p class="vide">Les opérations s'affichent ici.</p></div>
 </section>
 </main>
 
 <style>
-.haut{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:72px;height:54px;padding:6px 8px;background:var(--bleu);clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
+.haut{position:fixed;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:4;width:72px;height:54px;padding:6px 8px;background:linear-gradient(120deg,var(--lagon),var(--violette),var(--corail));clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);opacity:0;visibility:hidden;transition:opacity .25s,visibility .25s}
 .haut::before{content:"";position:absolute;inset:1.5px;background:var(--nuit);clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
 .haut img{position:relative;display:block;width:100%;height:100%;object-fit:contain}
 .haut:focus-visible{outline-offset:-5px}
@@ -402,6 +437,84 @@ const dateCourte = o => o.echeance ? `${o.deduite ? "vers le " : ""}${enClair(o.
 const heure = s => { const [h, m] = s.slice(11, 16).split(":"); return `${+h} h${m === "00" ? "" : ` ${m}`}`; };
 const horaire = a => /T/.test(a.debut) ? `${heure(a.debut)}${a.fin ? ` à ${heure(a.fin)}` : ""}` : "";
 
+const TEINTES = ["#63f1ee", "#62aeff", "#b497ff", "#ff86d0", "#ff8f7a", "#ffe466", "#b9f26d", "#6cf0ac"];
+const COULEURS = {"Sécurité": "--corail", "École": "--azur", "Argent": "--citron", "Travail": "--violette", "Santé": "--menthe", "Maison": "--fuchsia", "Perso": "--lagon"};
+const couleur = d => `var(${COULEURS[d] || "--lagon"})`;
+
+/* ---------- Alvéoles ---------- */
+/* Le fond de l'en-tête, un vitrail. Au repos il respire en CSS, sans calcul ; la toile du dessus ne dessine que l'ouverture, le pointeur et les ondes. */
+const alveoles = (() => {
+  const cadre = $("#alveoles"), S = 34, DX = S * Math.sqrt(3), DY = S * 1.5;
+  cadre.innerHTML = `<canvas></canvas><div class="repos"><canvas></canvas><canvas></canvas><canvas></canvas></div><canvas></canvas>`;
+  const toiles = [...cadre.querySelectorAll("canvas")], c = toiles[4].getContext("2d");
+  let L = 0, H = 0, cases = [], ondes = [], verres = {}, endormi = !calme.matches, reveil = 0, visible = true, tour = 0, dernier = 0, fin = 0;
+  const hexagone = (g, x, y, r) => { g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(x + r * Math.sin(i * Math.PI / 3), y - r * Math.cos(i * Math.PI / 3)); g.closePath(); };
+  const hasard = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+  const poser = (g, k, v) => { g.globalAlpha = Math.min(1, v) * (L < 900 ? .5 : 1); g.drawImage(verres[k.teinte], k.x - S, k.y - S, 2 * S, 2 * S); };
+  function mesurer() {
+    const l = cadre.clientWidth, h = cadre.clientHeight, z = Math.min(2, devicePixelRatio || 1);
+    if (!l || (l === L && h === H)) return;
+    L = l; H = h;
+    const g = toiles.map(t => { t.width = L * z; t.height = H * z; const x = t.getContext("2d"); x.setTransform(z, 0, 0, z, 0, 0); return x; });
+    verres = Object.fromEntries(TEINTES.map(t => {
+      const v = Object.assign(document.createElement("canvas"), {width: 2 * S * z, height: 2 * S * z}), x = v.getContext("2d"); x.scale(z, z);
+      const d = x.createLinearGradient(S * .45, S * .2, S * 1.5, S * 1.8); d.addColorStop(0, "#fff"); d.addColorStop(.16, t); d.addColorStop(.6, t + "b0"); d.addColorStop(1, t + "66");
+      hexagone(x, S, S, S - 3); x.fillStyle = d; x.globalAlpha = .82; x.fill(); x.globalAlpha = 1; x.strokeStyle = t; x.lineWidth = 1.5; x.stroke();
+      return [t, v];
+    }));
+    cases = [];
+    for (let j = 0; j * DY < H + S; j++) for (let i = 0; i * DX < L + DX; i++) {
+      const x = i * DX + (j % 2) * DX / 2, y = j * DY, n = j * 97 + i, b = hasard(n + .5);
+      const p = Math.min(1, Math.max(0, 1 - Math.hypot((x / L - .95) / (L < 900 ? .95 : .74), y / (H * .82))) * 1.45);
+      const k = {x, y, p, bas: Math.min(1, Math.max(0, (H - 30 - y) / 210)), teinte: TEINTES[Math.floor((L - x) / 105 + y / 125 + hasard(n) * 3 + 3) % 8], repos: b > .36 ? p ** 1.2 * b ** 1.3 * 1.2 : 0, eveil: endormi ? Infinity : -9e3, t0: -9e3, f: 0};
+      cases.push(k);
+      if (p > .02) { g[0].strokeStyle = "#4a6bb0"; g[0].lineWidth = 1; g[0].globalAlpha = Math.min(.55, p); hexagone(g[0], x, y, S); g[0].stroke(); }
+      if (k.repos > .02) poser(g[1 + n % 3], k, k.repos);
+    }
+    relancer();
+  }
+  const force = (k, t) => { const d = (t - k.t0) / 1500; return d >= 1 || d < 0 ? 0 : k.f * (d < .08 ? d / .08 : (1 - (d - .08) / .92) ** 2); };
+  const allumer = (k, t, f) => { if (f > force(k, t)) { k.t0 = t; k.f = f; fin = t + 1500; } };
+  function peindre(t) {
+    ondes = ondes.filter(o => { const r = (t - o.t0) * 1.15; for (const k of cases) { const d = Math.hypot(k.x - o.x, k.y - o.y); if (d <= r && d > o.r) { allumer(k, t, o.f); k.eveil = Math.min(k.eveil, t); } } o.r = r; return r < L + H; });
+    /* Le temps de l'ouverture, cette toile porte aussi le vitrail au repos, puis le passe aux toiles CSS. */
+    const part = endormi ? 1 : Math.max(0, 1 - (t - reveil) / 900);
+    c.clearRect(0, 0, L, H);
+    for (const k of cases) {
+      const v = Math.max(part && k.repos * .85 * part * Math.min(1, Math.max(0, (t - k.eveil) / 700)), force(k, t) * (.24 + .76 * k.p) * k.bas);
+      if (v > .02) poser(c, k, v);
+    }
+    return ondes.length || part || t < fin;
+  }
+  const suite = t => { tour = 0; if (!visible) return; if (t - dernier < 30 || (dernier = t, peindre(t))) relancer(); };
+  const relancer = () => { if (!tour && visible && !calme.matches) tour = requestAnimationFrame(suite); };
+  const position = e => { const b = cadre.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  addEventListener("pointermove", e => { if (!visible || calme.matches) return; const [x, y] = position(e), t = performance.now(); if (y > H) return; for (const k of cases) { const d = Math.hypot(k.x - x, k.y - y); if (d < 78) allumer(k, t, 1.1 - d / 90); } relancer(); }, {passive: true});
+  if (!endormi) cadre.classList.add("eveille");
+  new ResizeObserver(mesurer).observe(cadre);
+  new IntersectionObserver(([x]) => { visible = x.isIntersecting; relancer(); }).observe(cadre);
+  mesurer();
+  return {
+    /* À l'ouverture, les alvéoles dorment : la première onde les allume. */
+    reveiller() { if (!endormi) return; endormi = false; reveil = performance.now(); for (const k of cases) k.eveil = Math.min(k.eveil, reveil); cadre.classList.add("eveille"); relancer(); },
+    /* Une onde part du centre d'un élément. */
+    onde(e, f = 1) { if (calme.matches || !e) return; const a = e.getBoundingClientRect(), [x, y] = position({clientX: a.left + a.width / 2, clientY: a.top + a.height / 2}); ondes.push({x, y, f, r: 0, t0: performance.now()}); relancer(); }
+  };
+})();
+/* Des alvéoles s'envolent : une tâche cochée, une lecture terminée. */
+function feter(e, n = 16) {
+  if (calme.matches || !e?.isConnected || !Element.prototype.animate) return;
+  const a = e.getBoundingClientRect(), z = document.createElement("div");
+  z.className = "fete"; z.style.cssText = `left:${a.left + a.width / 2}px;top:${a.top + a.height / 2}px`;
+  for (let i = 0; i < n; i++) {
+    const f = document.createElement("i"), t = 9 + Math.random() * 12, g = (i + Math.random()) / n * 2 * Math.PI, d = 45 + Math.random() * (40 + n * 3), x = Math.cos(g) * d, y = Math.sin(g) * d - 26, o = (Math.random() - .5) * 420;
+    f.style.cssText = `width:${t}px;height:${t * 1.15}px;margin:${-t / 2}px;background:${TEINTES[i % 8]}`;
+    z.append(f);
+    f.animate([{transform: "scale(.2)", opacity: 1}, {transform: `translate(${x}px,${y}px) rotate(${o * .7}deg)`, opacity: 1, offset: .5, easing: "ease-in"}, {transform: `translate(${x * 1.15}px,${y + 90}px) rotate(${o}deg) scale(.5)`, opacity: 0}], {duration: 1000 + Math.random() * 500, easing: "cubic-bezier(.1,.7,.3,1)", fill: "forwards"});
+  }
+  document.body.append(z); setTimeout(() => z.remove(), 1700);
+}
+
 /* ---------- État ---------- */
 let db = null, etat = null, tries = [], suivi = {faites:{}, brouillons:{}}, rapports = [], mois = {}, reglages = {}, poubelle = {lignes: []};
 let choisi = null, arret = null, toutVoir = false, tousGroupes = false, cadranVu = false;
@@ -439,6 +552,8 @@ function compter(cle, n) {
 }
 function rendreEntete() {
   if (!etat) return;
+  const h = parseInt(fmt({hour: "2-digit"}).format(new Date())), prenom = reglages.profil?.prenom;
+  $("#salut").textContent = `${h >= 5 && h < 18 ? "Bonjour" : "Bonsoir"}${prenom ? ` ${prenom}` : ""}`;
   const u = urgents();
   $("#accroche").textContent = !u.length ? "Rien d'urgent dans ta boîte"
     : `${pluriel(u.length, "message", "messages")} à traiter, ${u[0].court} en premier`;
@@ -447,23 +562,40 @@ function rendreEntete() {
   const n = {lus: etat.lus ?? Object.keys(etat.vus || {}).length, pubs: retireesLignes().length, tri: tries.length, donnees: avecDonnees().length, agenda: datesAVenir().length, taches: (etat.taches || []).filter(t => !suivi.faites[t.id]).length, brouillons: (etat.brouillons || []).length, rapport: rapports[0] ? `S${rapports[0].id.slice(-2)}` : ""};
   for (const k in n) compter(k, n[k]);
 }
+let courants = [];
+const cadence = v => courants.forEach(a => a.updatePlaybackRate(v));
 function tracerCircuit() {
-  const c = $("#circuit"), W = c.clientWidth, k = 10;
-  const p = [...c.querySelectorAll("li")].map(l => [l.offsetLeft + l.offsetWidth / 2, l.offsetTop + 11]);
-  let d = `M${p[0][0]} ${p[0][1]}`;
-  for (let i = 1; i < p.length; i++) {
-    const [x, y] = p[i], y0 = p[i - 1][1];
-    if (y === y0) { d += `H${x}`; continue; }
-    const m = y - 24;
-    d += `H${W - k - 1}l${k} ${k}V${m - k}l${-k} ${k}H${k + 1}l${-k} ${k}V${y - k}l${k} ${k}H${x}`;
-  }
-  c.querySelectorAll("path").forEach(e => e.setAttribute("d", d));
+  const c = $("#circuit"), W = c.clientWidth, k = 10, R = 23, lis = [...c.querySelectorAll("li")], svg = c.querySelector(".fils"), pouls = c.querySelector(".pouls");
+  courants.forEach(a => a.cancel()); courants = [];
+  if (!W) return;
+  const p = lis.map(l => [l.offsetLeft + l.offsetWidth / 2, l.offsetTop + R]);
+  /* Les sommets de chaque tronçon, d'une alvéole à la suivante : à la ligne, le fil contourne la rangée. */
+  const troncons = p.slice(1).map(([x, y], i) => {
+    const [x0, y0] = p[i], m = y - R - 14;
+    return [[x0, y0], ...(y === y0 ? [] : [[W - k - 1, y0], [W - 1, y0 + k], [W - 1, m - k], [W - k - 1, m], [k + 1, m], [1, m + k], [1, y - k], [k + 1, y]]), [x, y]];
+  });
+  svg.innerHTML = `<defs>${troncons.map((_, i) => `<linearGradient id="fil-${i}" gradientUnits="userSpaceOnUse" x1="${p[i][0]}" y1="${p[i][1]}" x2="${p[i + 1][0]}" y2="${p[i + 1][1] + .01}"><stop stop-color="${TEINTES[i]}"/><stop offset="1" stop-color="${TEINTES[i + 1]}"/></linearGradient>`).join("")}</defs>${troncons.map((t, i) => `<path class="base" pathLength="100" style="--i:${i}" stroke="url(#fil-${i})" d="M${t.map(s => s.join(" ")).join("L")}"/>`).join("")}`;
+  /* Le courant glisse le long du fil et chaque alvéole s'illumine à son passage. Des transformations seules : le processeur reste au repos. */
+  if (calme.matches || !pouls.animate) return;
+  const sommets = troncons.flatMap((t, i) => i ? t.slice(1) : t), pas = sommets.slice(1).map((s, i) => Math.hypot(s[0] - sommets[i][0], s[1] - sommets[i][1])), total = pas.reduce((a, b) => a + b, 0);
+  const images = []; let fait = 0;
+  sommets.slice(1).forEach((s, i) => {
+    const o = sommets[i], angle = Math.atan2(s[1] - o[1], s[0] - o[0]) * 180 / Math.PI, vers = (q, l) => ({transform: `translate(${q[0].toFixed(1)}px,${q[1].toFixed(1)}px) rotate(${angle.toFixed(1)}deg)`, offset: Math.min(1, l / total)});
+    images.push(vers(o, fait), vers(s, fait += pas[i]));
+  });
+  const reglage = {duration: 7000, iterations: Infinity};
+  courants.push(pouls.animate(images, reglage));
+  fait = 0;
+  lis.forEach((l, i) => {
+    courants.push(l.querySelector("a").animate([{opacity: 0}, {opacity: .75, offset: .035}, {opacity: 0, offset: .16}, {opacity: 0}], {...reglage, delay: 7000 * fait / total, pseudoElement: "::before"}));
+    fait += (troncons[i] || []).slice(1).reduce((a, s, n) => a + Math.hypot(s[0] - troncons[i][n][0], s[1] - troncons[i][n][1]), 0);
+  });
 }
 
 function rendreResume() {
   const r = etat.resume;
   if (!r?.tete) return;
-  $("#synthese").innerHTML = `<p class="tete">${typo(r.tete)}</p>${r.themes?.length ? `<dl class="themes">${r.themes.map(x => `<div><dt>${esc(x.d)}</dt><dd>${typo(x.t)}</dd></div>`).join("")}</dl>` : ""}`;
+  $("#synthese").innerHTML = `<p class="tete">${typo(r.tete)}</p>${r.themes?.length ? `<dl class="themes">${r.themes.map(x => `<div style="--d:${couleur(x.d)}"><dt>${esc(x.d)}</dt><dd>${typo(x.t)}</dd></div>`).join("")}</dl>` : ""}`;
 }
 
 const ouverts = new Set();
@@ -521,13 +653,15 @@ function rendreCadran() {
   const bornes = Array.from({length: secteurs.length + 1}, (_, i) => -TH + L * i);
   const [zx1, zy1] = pt(F[0] * R, -TH), [zx2, zy2] = pt(F[0] * R, TH);
   svg.setAttribute("height", H); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = `<defs>${secteurs.map((_, i) => `<path id="arc-${i}" d="${arc(R + 9, bornes[i], bornes[i + 1])}"/>`).join("")}</defs>
+  svg.innerHTML = `<defs>${secteurs.map((_, i) => `<path id="arc-${i}" d="${arc(R + 11, bornes[i], bornes[i + 1])}"/>`).join("")}</defs>
     <path class="zone" d="M${cx} ${cy}L${zx1} ${zy1}A${F[0] * R} ${F[0] * R} 0 0 1 ${zx2} ${zy2}Z"/>
     ${bornes.map(a => { const [x1, y1] = pt(R * .1, a), [x2, y2] = pt(R, a); return `<line class="rayon" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }).join("")}
-    ${F.map(f => `<path class="anneau" d="${arc(f * R, -TH, TH)}"/>`).join("")}
-    ${poses.map(({x, y}) => `<line class="lien" x1="${cx}" y1="${cy - 10}" x2="${x}" y2="${y}"/>`).join("")}
+    ${secteurs.map((d, i) => { const [x1, y1] = pt(R, bornes[i]), [x2, y2] = pt(R, bornes[i + 1]); return `<path class="secteur" fill="${couleur(d)}" d="M${cx} ${cy}L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z"/>`; }).join("")}
+    ${F.slice(0, 3).map(f => `<path class="anneau" d="${arc(f * R, -TH, TH)}"/>`).join("")}
+    ${secteurs.map((d, i) => `<path class="bord" stroke="${couleur(d)}" d="${arc(R, bornes[i] + .012, bornes[i + 1] - .012)}"/>`).join("")}
+    ${poses.map(({x, y, m}) => `<line class="lien" stroke="${couleur(m.domaine)}" x1="${cx}" y1="${cy - 10}" x2="${x}" y2="${y}"/>`).join("")}
     ${["", "7", "30", "60"].map((t, i) => { const [x, y] = pt(F[i] * R, TH); return t ? `<text class="cote" x="${Math.min(x + 9, W - 5)}" y="${y + 17}" text-anchor="end">${t}</text>` : ""; }).join("")}
-    ${secteurs.map((d, i) => `<text class="cote" text-anchor="middle"><textPath href="#arc-${i}" startOffset="50%">${d}</textPath></text>`).join("")}
+    ${secteurs.map((d, i) => `<text class="domaine" fill="${couleur(d)}" text-anchor="middle"><textPath href="#arc-${i}" startOffset="50%">${d}</textPath></text>`).join("")}
     <line class="balayage" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy - R}" style="transform-origin:${cx}px ${cy}px"/>
     <path d="M${cx} ${cy - 9}l7 14h-14Z" fill="var(--texte)"/>
     <text class="cote" x="${cx}" y="${cy + 23}" text-anchor="middle">Maintenant</text>
@@ -539,6 +673,8 @@ function animerCadran() {
   setTimeout(() => svg.classList.remove("anime"), 2200);
 }
 
+const BRAVOS = ["Bien joué !", "Et une de moins !", "Ça avance !", "Belle lancée !", "Continue comme ça !"];
+let bravo = "", finBravo = 0;
 function rendreTaches() {
   const rangs = parId();
   const l = (etat.taches || []).filter(t => rangs[t.message]).map(t => ({...t, m: rangs[t.message], faite: !!suivi.faites[t.id]}))
@@ -555,7 +691,7 @@ function rendreTaches() {
   const ligne = t => `<li class="tache"><label for="t-${esc(t.id)}"><input type="checkbox" id="t-${esc(t.id)}" data-tache="${esc(t.id)}"${t.faite ? " checked" : ""}><span><span class="intitule">${typo(t.titre)}</span>${t.echeance ? `<span class="doux petit">${typo(dateCourte({...t, deduite: t.m.deduite}))}</span>` : ""}</span></label><a href="#m-${t.m.rang}" aria-label="Voir le message ${t.m.rang}">${marque(t.m)}</a></li>`;
   const lot = (nom, items) => items.length ? `<div class="lot"><h3>${nom}<span class="doux">${items.length}</span></h3><ul>${items.map(ligne).join("")}</ul></div>` : "";
   const faites = l.filter(t => t.faite), ouvertes = l.filter(t => !t.faite);
-  $("#tableau").innerHTML = l.length ? `<div class="avance"><progress max="${l.length}" value="${faites.length}" aria-label="Tâches faites"></progress><span>${faites.length} sur ${l.length}</span></div>${LOTS.map(([n, f]) => lot(n, ouvertes.filter(f))).join("")}${lot("Faites", faites)}`
+  $("#tableau").innerHTML = l.length ? `<div class="avance"><progress max="${l.length}" value="${faites.length}" aria-label="Tâches faites"></progress><span>${faites.length} sur ${l.length}</span>${bravo ? `<span class="bravo">${typo(bravo)}</span>` : ""}</div>${LOTS.map(([n, f]) => lot(n, ouvertes.filter(f))).join("")}${lot("Faites", faites)}`
     : `<p class="vide">Aucune tâche ouverte.</p>`;
 }
 
@@ -566,9 +702,10 @@ function rendreAgenda() {
   let avant = "";
   $("#dates").innerHTML = l.length ? `<ol class="dates">${l.map(a => {
     const d = a.debut.slice(0, 10), suite = d === avant, h = horaire(a), u = lienSur(a.url); avant = d;
+    const proche = joursAvant(d) <= 7;
     const detail = [majuscule(enClair(d, {weekday:"long"})), h, a.lieu, a.deduite ? "date estimée" : ""].filter(Boolean).join(", ");
     const etatLigne = {deja: a.detail || "Déjà dans ton agenda", adecider: "Facultatif, à toi de voir", attente: "Pas encore dans ton agenda", retire: "Retiré de ton agenda"}[a.etat];
-    return `<li class="jour${suite ? " suite" : ""}"><time datetime="${esc(a.debut)}"><b>${+d.slice(8)}</b><span>${esc(enClair(d, {month:"short"}))}</span></time>
+    return `<li class="jour${suite ? " suite" : ""}${proche ? " proche" : ""}"><time datetime="${esc(a.debut)}"><b>${+d.slice(8)}</b><span>${esc(enClair(d, {month:"short"}))}</span></time>
       <div><h3>${typo(a.titre)}</h3><p class="doux petit">${typo(detail)}</p>${etatLigne ? `<p class="petit">${typo(etatLigne)}</p>` : ""}${a.conflit ? `<p class="petit alerte">Chevauche ${typo(a.conflit)}</p>` : ""}</div>
       ${BOUTONS[a.etat] ? `<button class="bouton" type="button" data-date="${esc(a.id)}">${BOUTONS[a.etat]}</button>` : u ? `<a class="ok" href="${esc(u)}" target="_blank" rel="noopener" aria-label="Ouvrir « ${esc(a.titre)} » dans Google Agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 2.5v4M16 2.5v4M3.5 9.5h17M7 4.5H5.5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-12a2 2 0 0 0-2-2H17M9 15l2.2 2.2L15.5 13"/></svg></a>` : ""}</li>`;
   }).join("")}</ol>` : `<p class="vide">Aucune date à venir.</p>`;
@@ -643,7 +780,8 @@ function rendreRapport() {
 function rendreJournal() {
   const l = Object.keys(mois).sort().flatMap(k => mois[k].lignes || []).map((x, i) => ({...x, i})).sort((a, b) => new Date(b.t) - new Date(a.t) || b.i - a.i);
   if (!l.length) return;
-  const ligne = x => `<li><time datetime="${esc(x.t)}">${esc(F_LIGNE.format(new Date(x.t)).replace(/,? à |, /, " "))}</time><span${x.erreur ? ' class="erreur"' : ""}>${esc(x.qui)}${NB}: ${typo(x.texte)}</span></li>`;
+  const Q = {Toi: "--corail", Claude: "--violette", Page: "--azur", "Rapport automatique": "--menthe"};
+  const ligne = x => `<li><time datetime="${esc(x.t)}">${esc(F_LIGNE.format(new Date(x.t)).replace(/,? à |, /, " "))}</time><span${x.erreur ? ' class="erreur"' : ""}><span class="qui" style="--q:var(${Q[x.qui] || "--lagon"})">${esc(x.qui)}${NB}:</span> ${typo(x.texte)}</span></li>`;
   const ouvert = $("#lignes details")?.open;
   $("#lignes").innerHTML = `<ol>${l.slice(0, 8).map(ligne).join("")}</ol>${l.length > 8 ? `<details${ouvert ? " open" : ""}><summary>${pluriel(l.length - 8, "opération plus ancienne", "opérations plus anciennes")}</summary><ol>${l.slice(8, 300).map(ligne).join("")}</ol></details>` : ""}`;
 }
@@ -666,7 +804,7 @@ const enregistrerEtat = () => { const d = copie(etat); return ecrire(() => db.do
 const enregistrerCorbeille = () => { const d = copie(poubelle); return ecrire(() => db.doc("corbeille/courant").set(d)); };
 function etape(t, k, erreur) {
   const e = $("#etape"); e.textContent = t; e.style.color = erreur ? "#ffb9c0" : "";
-  if (typeof k === "number") $("#circuit").querySelectorAll("li").forEach((l, i) => l.className = i < k ? "fait" : i === k ? "cours" : "");
+  if (typeof k === "number") $("#circuit").querySelectorAll("li").forEach((l, i) => { const c = i < k ? "fait" : i === k ? "cours" : ""; if (c === "cours" && l.className !== c) alveoles.onde(l.querySelector(".alveole"), .9); l.className = c; });
 }
 
 /* ---------- Erreurs des connecteurs ---------- */
@@ -886,7 +1024,7 @@ async function actualiser() {
   const {signal} = arret, lignes = [op("Page", "actualisation lancée")], bouton = $("#actualiser");
   const stopper = () => { if (signal.aborted) throw {code: "cancelled"}; };
   let nPubs = 0;
-  document.body.classList.add("occupe"); bouton.textContent = "Arrêter";
+  document.body.classList.add("occupe"); bouton.textContent = "Arrêter"; cadence(3.5);
   try {
     etape("Connexion à Gmail", 0);
     const [mcp, sample] = await Promise.all([claude.use("mcp"), claude.use("sample")]);
@@ -1016,6 +1154,7 @@ async function actualiser() {
     await majRapport(semaineISO(auj()), "en cours", fils, etat, faits);
     lignes.push(op("Page", "tâches, agenda et rapport de la semaine à jour"));
     etape(neufs.length ? `Terminé : ${pluriel(neufs.length, "nouvelle conversation", "nouvelles conversations")}, ${etat.aSupprimer?.length ? `${pluriel(etat.aSupprimer.length, "publicité attend", "publicités attendent")} ton accord` : pluriel(nPubs, "publicité supprimée", "publicités supprimées")}, ${pluriel(ajoutes, "message ajouté", "messages ajoutés")} au tri.` : "Terminé : rien de nouveau depuis la dernière lecture.", 8);
+    feter(bouton, 40); alveoles.onde(bouton, 1.1);
   } catch (e) {
     const stop = e?.code === "cancelled" || signal.aborted;
     const t = stop ? `Actualisation arrêtée.${nPubs ? ` ${pluriel(nPubs, "publicité était déjà partie", "publicités étaient déjà parties")} à la corbeille, le` : " Le"} reste n'a pas changé.` : messageErreur(e);
@@ -1023,7 +1162,7 @@ async function actualiser() {
     etape(t, null, !stop);
     if (!stop) console.error(e);
   } finally {
-    arret = null; document.body.classList.remove("occupe"); bouton.textContent = "Actualiser";
+    arret = null; document.body.classList.remove("occupe"); cadence(1); bouton.textContent = "Actualiser";
     $("#circuit").querySelectorAll("li").forEach(l => l.className = "");
     noter(lignes);
   }
@@ -1126,6 +1265,13 @@ document.addEventListener("change", e => {
   const t = etat.taches.find(x => x.id === c.dataset.tache); if (!t) return;
   if (c.checked) suivi.faites[t.id] = new Date().toISOString(); else delete suivi.faites[t.id];
   enregistrerSuivi(); noter([op("Toi", `${c.checked ? "tâche faite" : "tâche rouverte"}, ${t.titre}`)]);
+  clearTimeout(finBravo); bravo = "";
+  if (c.checked) {
+    const n = etat.taches.filter(x => suivi.faites[x.id]).length, fini = n === etat.taches.length;
+    bravo = fini ? "Tout est fait, profite de ta journée !" : BRAVOS[n % BRAVOS.length];
+    feter(c, fini ? 60 : 16);
+    finBravo = setTimeout(() => { bravo = ""; $(".bravo")?.remove(); }, 3200);
+  }
   setTimeout(() => { rendreTaches(); rendreEntete(); $(`[id="t-${CSS.escape(t.id)}"]`)?.focus({preventScroll: true}); }, 350);
 });
 document.addEventListener("click", e => {
@@ -1144,9 +1290,9 @@ document.addEventListener("toggle", e => {
 const blocs = [...document.querySelectorAll("main>section")];
 const finIntro = () => document.body.classList.remove("intro");
 const debut = performance.now(), INTRO = calme.matches ? 0 : 1350;
-if (INTRO) setTimeout(finIntro, 2600); else finIntro();
+if (INTRO) { setTimeout(finIntro, 2800); setTimeout(alveoles.reveiller, 2800); setTimeout(() => alveoles.onde($(".embleme"), 1.1), 1150); } else finIntro();
 /* Un appui passe l'animation. */
-addEventListener("pointerdown", () => { finIntro(); blocs.forEach(b => b.style.removeProperty("--retard")); }, {once: true});
+addEventListener("pointerdown", () => { finIntro(); alveoles.reveiller(); blocs.forEach(b => b.style.removeProperty("--retard")); }, {once: true});
 if ("IntersectionObserver" in self) {
   const oeil = new IntersectionObserver(l => l.filter(x => x.isIntersecting).forEach((x, i) => {
     const reste = document.body.classList.contains("intro") ? Math.max(0, INTRO - (performance.now() - debut)) : 0;
@@ -1169,7 +1315,8 @@ async function dessinerIcone() {
   const image = await createImageBitmap(await (await fetch("embleme.webp")).blob());
   const t = Object.assign(document.createElement("canvas"), {width: 256, height: 256}), c = t.getContext("2d");
   const carre = (m, k, couleur) => { c.beginPath(); for (const [x, y] of [[m + k, m], [256 - m, m], [256 - m, 256 - m - k], [256 - m - k, 256 - m], [m, 256 - m], [m, m + k]]) c.lineTo(x, y); c.closePath(); c.fillStyle = couleur; c.fill(); };
-  carre(2, 50, "#4a9df5"); carre(8, 47.5, "#04121f"); c.clip();
+  const bord = c.createLinearGradient(0, 0, 256, 256); ["#63f1ee", "#62aeff", "#b497ff", "#ff86d0", "#ff8f7a", "#ffe466"].forEach((t, i) => bord.addColorStop(i / 5, t));
+  carre(2, 50, bord); carre(9, 47, "#071229"); c.clip();
   const w = 330, h = w * image.height / image.width, dessiner = () => c.drawImage(image, (256 - w) / 2, (256 - h) / 2, w, h);
   dessiner(); c.globalCompositeOperation = "lighter"; c.globalAlpha = .6; dessiner(); // plus lumineux, pour rester lisible en petit
   return t.toDataURL("image/png");
@@ -1234,7 +1381,7 @@ async function demarrer() {
     rendreRapport(); rendreEntete();
   }, perdu);
   db.collection("journal").onSnapshot(s => { frais(s, "journal"); mois = Object.fromEntries(s.docs.map(d => [d.id, copie(d.data())])); rendreJournal(); }, perdu);
-  db.collection("reglages").onSnapshot(s => { frais(s, "reglages"); reglages = Object.fromEntries(s.docs.map(d => [d.id, copie(d.data())])); rendreRapport(); if (etat) rendreAgenda(); }, perdu);
+  db.collection("reglages").onSnapshot(s => { frais(s, "reglages"); reglages = Object.fromEntries(s.docs.map(d => [d.id, copie(d.data())])); rendreRapport(); if (etat) { rendreAgenda(); rendreEntete(); } }, perdu);
 }
 demarrer();
 }
